@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import '../constants/api_endpoints.dart';
@@ -10,7 +11,7 @@ class ApiClient {
   static String activeLanguageCode = 'en';
   final Dio _dio;
   final SessionStorage _storage;
-  bool _isRefreshing = false;
+  Completer<bool>? _refreshCompleter;
 
   ApiClient({required SessionStorage storage})
       : _storage = storage,
@@ -44,7 +45,6 @@ class ApiClient {
         },
         onError: (error, handler) async {
           if (error.response?.statusCode == 401 &&
-              !_isRefreshing &&
               !error.requestOptions.path.contains(ApiEndpoints.refreshToken) &&
               !error.requestOptions.path.contains(ApiEndpoints.login)) {
             final refreshed = await _tryRefreshToken();
@@ -69,12 +69,17 @@ class ApiClient {
   Dio get dio => _dio;
 
   Future<bool> _tryRefreshToken() async {
-    _isRefreshing = true;
+    if (_refreshCompleter != null) {
+      return _refreshCompleter!.future;
+    }
+    final completer = Completer<bool>();
+    _refreshCompleter = completer;
     try {
       final refreshToken = await _storage.getRefreshToken();
       final accessToken = await _storage.getToken();
       final userId = _storage.getUserId();
       if (refreshToken == null || refreshToken.isEmpty || accessToken == null || userId == null || userId.isEmpty) {
+        completer.complete(false);
         return false;
       }
       final refreshDio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
@@ -88,16 +93,22 @@ class ApiClient {
       );
       final body = res.data ?? const <String, dynamic>{};
       if (body['success'] == false || body['Success'] == false) {
+        completer.complete(false);
         return false;
       }
       final session = AuthSession.fromLoginResponse(body);
-      if (session.token.isEmpty) return false;
+      if (session.token.isEmpty) {
+        completer.complete(false);
+        return false;
+      }
       await _storage.saveSession(session);
+      completer.complete(true);
       return true;
     } catch (_) {
+      completer.complete(false);
       return false;
     } finally {
-      _isRefreshing = false;
+      _refreshCompleter = null;
     }
   }
 
