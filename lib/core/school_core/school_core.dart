@@ -14,3 +14,5 @@ export 'src/widgets/kpi_card.dart';
 export 'src/widgets/login_screen.dart';
 export 'src/widgets/module_tile.dart';
 export 'src/widgets/role_shell.dart';
+
+export 'src/widgets/motion_primitives.dart';

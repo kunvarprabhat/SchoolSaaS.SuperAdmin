@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/core_providers.dart';
+import 'motion_primitives.dart';
 
 class RoleShellTab {
   final String label;
@@ -35,6 +36,13 @@ class RoleShell extends ConsumerStatefulWidget {
 
 class _RoleShellState extends ConsumerState<RoleShell> {
   int _index = 0;
+  final StackRecedeController _recedeController = StackRecedeController();
+
+  @override
+  void dispose() {
+    _recedeController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +81,32 @@ class _RoleShellState extends ConsumerState<RoleShell> {
           ],
         ),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Change language',
+            icon: const Icon(Icons.language_rounded),
+            onSelected: (code) => ref.read(appLocaleProvider.notifier).setLocale(code),
+            itemBuilder: (context) {
+              final current = ref.read(appLocaleProvider).languageCode;
+              return [
+                PopupMenuItem(
+                  value: 'en',
+                  child: Row(children: [
+                    Icon(current == 'en' ? Icons.check_rounded : Icons.circle_outlined, size: 18),
+                    const SizedBox(width: 8),
+                    const Text('English'),
+                  ]),
+                ),
+                PopupMenuItem(
+                  value: 'hi',
+                  child: Row(children: [
+                    Icon(current == 'hi' ? Icons.check_rounded : Icons.circle_outlined, size: 18),
+                    const SizedBox(width: 8),
+                    const Text('हिन्दी (Hindi)'),
+                  ]),
+                ),
+              ];
+            },
+          ),
           if (session != null)
             Padding(
               padding: const EdgeInsets.only(right: 4),
@@ -99,15 +133,21 @@ class _RoleShellState extends ConsumerState<RoleShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _index.clamp(0, widget.tabs.length - 1),
-        children: widget.tabs.map((t) => t.page).toList(),
+      body: StackRecedeScope(
+        controller: _recedeController,
+        child: IndexedStack(
+          index: _index.clamp(0, widget.tabs.length - 1),
+          children: widget.tabs.map((t) => t.page).toList(),
+        ),
       ),
       bottomNavigationBar: widget.tabs.length > 1
           ? NavigationBar(
               selectedIndex: _index.clamp(0, widget.tabs.length - 1),
               indicatorColor: widget.brandColor.withValues(alpha: 0.15),
-              onDestinationSelected: (value) => setState(() => _index = value),
+              onDestinationSelected: (value) {
+                HapticDetents.selection();
+                setState(() => _index = value);
+              },
               destinations: widget.tabs
                   .map(
                     (t) => NavigationDestination(
