@@ -5,6 +5,10 @@ class ApiEndpoints {
 
   // Authentication & Account
   static const String login = '/api/Account/Login';
+  static const String sendOtp = '/api/Account/SendOTP';
+  static const String verifyOtp = '/api/Account/VerifyOTP';
+  static const String forgotPassword = '/api/Auth/ForgotPassword';
+  static const String resetPassword = '/api/Auth/ResetPassword';
   static const String logout = '/api/Account/Logout';
   static const String refreshToken = '/api/Account/RefreshToken';
 
@@ -36,6 +40,10 @@ class ApiEndpoints {
   // Teacher
   static const String teacherDashboard = '/api/EmployeeDashboard/GetDashboardData';
   static const String markAttendance = '/api/StudentAttendance/MarkBulk';
+  static const String studentAttendanceImportCsv = '/api/StudentAttendance/ImportCsv';
+  static const String reportCardImportMarksCsv = '/api/ReportCard/ImportMarksCsv';
+  static const String faceAttendanceVerifyPunch = '/api/FaceRecognitionAttendance/VerifyAndPunchFace';
+  static const String faceAttendanceTodaySummary = '/api/FaceRecognitionAttendance/GetTodaySummary';
   static const String studentAttendance = '/api/StudentAttendance/GetByStudent';
   static const String assignments = '/api/AcademicAssignment/GetClassTeacherAssignments';
   static const String createAssignment = '/api/AcademicAssignment/AssignClassTeacher';
@@ -55,10 +63,21 @@ class ApiEndpoints {
   // Parent
   static const String parentChildren = '/api/Parent/GetMyChildren';
   static const String parentChildDashboard = '/api/Parent/GetChildDashboard';
+  static const String parentChildAttendance = '/api/Parent/GetChildAttendance';
+  static const String parentChildTimetable = '/api/Parent/GetChildTimetable';
+  static const String parentChildHomework = '/api/Parent/GetChildHomework';
+  static const String parentChildAssignments = '/api/Parent/GetChildAssignments';
+  static const String parentChildExamResults = '/api/Parent/GetChildExamResults';
+  static const String parentChildLibraryBooks = '/api/Parent/GetChildLibraryBooks';
+  static const String parentChildTransport = '/api/Parent/GetChildTransport';
+  static const String parentChildFees = '/api/Parent/GetChildFees';
+  static const String parentChildCirculars = '/api/Parent/GetChildCirculars';
   static const String parentNotices = '/api/Communication/GetNotices';
   static const String parentNotifications = '/api/Notification/GetNotifications';
   static const String onlineFeePayment = '/api/OnlineFeePayment/InitiatePayment';
+  static const String onlinePaymentRefund = '/api/OnlineFeePayment/RefundPayment/refund';
   static const String circularAck = '/api/CircularAcknowledgment/GetAll';
+  static const String circularAckCreate = '/api/CircularAcknowledgment/Create';
 
   // Accountant & Finance
   static const String feeCollections = '/api/FeeCollection/GetPending';
@@ -69,6 +88,11 @@ class ApiEndpoints {
   static const String budgets = '/api/Budget/GetBudgetPlans';
   static const String accountingLedger = '/api/Accounting/GetJournalEntries';
   static const String feeRecovery = '/api/FeeCollection/GetOverdue';
+  static const String feePaymentsByDate = '/api/FeeCollection/GetPaymentsByDate';
+  static String feeUpiIntent(int installmentId) => '/api/FeeCollection/GenerateUpiIntent/$installmentId';
+  static String feeReceiptPdf(int paymentId) => '/api/FeeCollection/DownloadReceiptPdf/$paymentId';
+  static const String campusWalletTopup = '/api/CampusWallet/topup';
+  static const String campusWalletPurchase = '/api/CampusWallet/canteen-purchase';
 
   // Transport
   static const String transportVehicles = '/api/Transport/Vehicles';
@@ -77,7 +101,10 @@ class ApiEndpoints {
   static const String transportRouteDetails = '/api/Transport/Routes';
   static const String gpsTelemetry = '/api/DriverTelemetry/GetGpsLogs';
   static const String pushTelemetry = '/api/DriverTelemetry/RecordTelemetry';
-  static const String rfidBoarding = '/api/GpsRfidTracking/GetLiveLocation';
+  static const String gpsRfidSwipe = '/api/GpsRfidTracking/swipe';
+  static String gpsLiveLocation(int busRouteId) => '/api/GpsRfidTracking/live-location/$busRouteId';
+  static const String gpsUpdatePing = '/api/GpsRfidTracking/update-ping';
+  static const String gpsGeofenceCheck = '/api/GpsRfidTracking/geofence/proximity-check';
 
   // Library
   static const String libraryBooks = '/api/Library/Books';
